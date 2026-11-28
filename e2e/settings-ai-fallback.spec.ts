@@ -75,6 +75,8 @@ test.describe('Stage 3 — Settings Modal Accuracy, Security & AI Fallback E2E',
     });
 
     await page.addInitScript(() => {
+      if (sessionStorage.getItem('__stage3_e2e_seeded__')) return;
+      sessionStorage.setItem('__stage3_e2e_seeded__', '1');
       localStorage.setItem('avir_theme_mode_v1', 'dark');
       localStorage.setItem('avir_location_onboarded_v1', 'true');
       localStorage.setItem(
@@ -141,10 +143,18 @@ test.describe('Stage 3 — Settings Modal Accuracy, Security & AI Fallback E2E',
 
   test('2. Planner optimization displays truthful deterministic fallback and sends zero client Gemini keys', async ({ page }) => {
     const planRequestPayloads: string[] = [];
-    page.on('request', (req) => {
-      if (req.url().includes('/api/ai/plan') && req.method() === 'POST') {
+    // Isolate this E2E test from other parallel specs sharing the localhost anonymous-client rate-limiter bucket
+    await page.route('**/api/ai/plan', async (route) => {
+      const req = route.request();
+      if (req.method() === 'POST') {
         planRequestPayloads.push(req.postData() || '');
       }
+      await route.continue({
+        headers: {
+          ...req.headers(),
+          'x-forwarded-for': '203.0.113.53',
+        },
+      });
     });
 
     await page.goto('/');
@@ -170,5 +180,66 @@ test.describe('Stage 3 — Settings Modal Accuracy, Security & AI Fallback E2E',
     for (const payload of planRequestPayloads) {
       expect(payload).not.toContain('geminiApiKey');
     }
+  });
+
+  test('3. Clicking Reset Location & Privacy State clears location keys, reloads to onboarding, and preserves unrelated settings', async ({ page }) => {
+    await page.addInitScript(() => {
+      if (sessionStorage.getItem('__stage3_e2e_reset_extra_seeded__')) return;
+      sessionStorage.setItem('__stage3_e2e_reset_extra_seeded__', '1');
+      localStorage.setItem('avir_source_preference_v1', JSON.stringify({ version: 1, mode: 'atmospheric_model' }));
+      localStorage.setItem('avir_theme_mode_v1', 'light');
+    });
+
+    await page.goto('/');
+    await page.waitForLoadState('domcontentloaded');
+
+    const engineButton = page.getByRole('button', { name: /toggle 3d engine/i });
+    await expect(engineButton).toHaveText('CESIUM');
+    await engineButton.click();
+
+    // Confirm location preferences and unrelated settings are initially stored
+    const initialStorage = await page.evaluate(() => ({
+      selectedCity: localStorage.getItem('avir_selected_city_v1'),
+      onboarded: localStorage.getItem('avir_location_onboarded_v1'),
+      sourcePref: localStorage.getItem('avir_source_preference_v1'),
+      theme: localStorage.getItem('avir_theme_mode_v1'),
+    }));
+    expect(initialStorage.selectedCity).toContain('Delhi-NCR');
+    expect(initialStorage.onboarded).toBe('true');
+    expect(initialStorage.sourcePref).toContain('atmospheric_model');
+    expect(initialStorage.theme).toBe('light');
+
+    // Open Settings modal and trigger Reset Location & Privacy State
+    await page.getByRole('button', { name: /open ai and sensor settings/i }).click();
+    const dialog = page.getByRole('dialog', { name: /ai engine & telemetry settings/i });
+    await expect(dialog).toBeVisible();
+
+    const resetBtn = dialog.getByRole('button', { name: /reset location & privacy state/i });
+    await expect(resetBtn).toBeVisible();
+
+    page.once('dialog', async (alertDialog) => {
+      expect(alertDialog.message()).toContain('Location preferences cleared');
+      await alertDialog.accept();
+    });
+
+    const reloadPromise = page.waitForEvent('load');
+    await resetBtn.click();
+    await reloadPromise;
+
+    // Wait for First-Visit Onboarding modal to reappear after reload
+    const onboardingDialog = page.getByRole('dialog', { name: 'Explore the air around you.' });
+    await expect(onboardingDialog).toBeVisible({ timeout: 10_000 });
+
+    // Confirm only location/onboarding keys were removed while unrelated settings remain intact
+    const postResetStorage = await page.evaluate(() => ({
+      selectedCity: localStorage.getItem('avir_selected_city_v1'),
+      onboarded: localStorage.getItem('avir_location_onboarded_v1'),
+      sourcePref: localStorage.getItem('avir_source_preference_v1'),
+      theme: localStorage.getItem('avir_theme_mode_v1'),
+    }));
+    expect(postResetStorage.selectedCity).toBeNull();
+    expect(postResetStorage.onboarded).toBeNull();
+    expect(postResetStorage.sourcePref).toContain('atmospheric_model');
+    expect(postResetStorage.theme).toBe('light');
   });
 });

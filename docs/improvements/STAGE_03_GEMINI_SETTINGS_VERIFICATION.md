@@ -35,7 +35,7 @@ Early prototyping stored a client-entered Gemini API key in UI state; Stage 16/2
 - [src/components/RoutineBuilder.tsx](../../src/components/RoutineBuilder.tsx) — Added `explanationSource` prop to display an explicit `AI-Assisted` vs `Deterministic Fallback` badge strictly from server response metadata alongside `aiExplanation.modelAttribution`.
 - [tests/integration/stage3-gemini-settings-fallback.test.tsx](../../tests/integration/stage3-gemini-settings-fallback.test.tsx) — Added 12 Stage 3 tests across Groups A–D (Settings UI accuracy, frontend key removal, credential injection protection, and all 6 controlled fallback/success scenarios).
 - [tests/integration/workspaces-redesign.test.tsx](../../tests/integration/workspaces-redesign.test.tsx), [tests/integration/phase-c-accessibility.test.tsx](../../tests/integration/phase-c-accessibility.test.tsx), [tests/integration/hero-navigation-motion.test.tsx](../../tests/integration/hero-navigation-motion.test.tsx), [tests/integration/earth-command-center.test.tsx](../../tests/integration/earth-command-center.test.tsx), [tests/integration/critical-data-integrity-hotfix.test.ts](../../tests/integration/critical-data-integrity-hotfix.test.ts) — Updated `<SettingsModal>` / `<TopNav>` test invocations for removed obsolete props while retaining all negative B-010 security tests.
-- [e2e/settings-ai-fallback.spec.ts](../../e2e/settings-ai-fallback.spec.ts) — Added 2 Chromium E2E tests covering Settings UI accuracy, storage key absence, `Escape`/`Close` accessibility, and `/api/ai/plan` deterministic fallback without browser keys.
+- [e2e/settings-ai-fallback.spec.ts](../../e2e/settings-ai-fallback.spec.ts) — Added 3 Chromium E2E tests covering Settings UI accuracy, storage key absence, `Escape`/`Close` accessibility, `/api/ai/plan` deterministic fallback without browser keys, and `Reset Location & Privacy State` (clearing `avir_selected_city_v1` & `avir_location_onboarded_v1`, reloading to first-visit onboarding using one-time `sessionStorage` seeding, and preserving unrelated `avir_source_preference_v1` & `avir_theme_mode_v1` keys).
 
 ## 6. Before / After Behavior
 
@@ -62,13 +62,14 @@ All 6 controlled scenarios were verified in [`tests/integration/stage3-gemini-se
 ## 9. Automated Verification Results (Post-Final Edit)
 
 - **RED Baseline (pre-fix)**: `stage3-gemini-settings-fallback.test.tsx` failed `5 / 12` assertions on legacy `SettingsModal`, `geminiApiKey` / `hasCustomKey` presence in `src/`, missing `AI-Assisted` / `Deterministic Fallback` attribution in `RoutineBuilder`, and offline fallback flags.
+- **RED Reset E2E Verification (`e2e/settings-ai-fallback.spec.ts` Test 3)**: Temporarily commenting out the two `localStorage.removeItem(...)` calls in `SettingsModal.tsx` caused Test 3 (`Reset Location & Privacy State`) to fail with exit `1` because first-visit onboarding (`dialog "Explore the air around you."`) did not reappear after reload (`SettingsModal.tsx` was immediately restored unchanged via `git checkout`).
 - **Final GREEN Run (`git diff --check && npm run lint && npx tsc --noEmit && npm test && npm run build && npm run test:e2e -- --workers=2`)**:
   - `git diff --check`: Passed (`0` issues)
   - `npm run lint`: Passed (`0` errors, `0` warnings)
   - `npx tsc --noEmit`: Passed (`0` errors)
   - `npm test` (`vitest run`): **110 test files / 1,591 tests passed** (`0` failed, `0` skipped)
   - `npm run build` (`next build`): Passed cleanly
-  - `npm run test:e2e -- --workers=2`: **41 / 41 Playwright Chromium tests passed (`2.8m`)** (`0` failed, `0` skipped; note: pre-existing `e2e/threejs-zoom.spec.ts:535` `Wheel Scroll G` failed once on the initial parallel run before passing cleanly on re-run without altering tests — flagged transparently as a pre-existing timing flake under `--workers=2`)
+  - `npm run test:e2e -- --workers=2`: **42 / 42 Playwright Chromium tests passed** (`0` failed, `0` skipped; includes `3 / 3` in `e2e/settings-ai-fallback.spec.ts`)
 
 ## 10. Manual Browser Verification Results (`http://localhost:3000`, Next.js Production Build)
 
