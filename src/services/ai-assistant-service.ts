@@ -177,7 +177,6 @@ export interface PlanGenerationRequest {
   generalizedSensitivity?: GeneralizedSensitivity;
   roomSizeSqFt?: number;
   customRoutine?: string;
-  geminiApiKey?: string;
   currentAmbientPm25?: number | null;
   currentAmbientUsAqi?: number | null;
   currentAmbientCpcbAqi?: number | null;
@@ -198,13 +197,12 @@ export function prepareCurrentSourcePlanInput(params: {
   profile: UserVulnerabilityProfile;
   roomSizeSqFt: number;
   customRoutine: string;
-  geminiApiKey?: string;
 }): {
   resolvedSource: ResolvedSourceData;
   currentMeasurement: SelectedCurrentMeasurement;
   planRequest: PlanGenerationRequest;
 } {
-  const { city, metrics, preference, profile, roomSizeSqFt, customRoutine, geminiApiKey } = params;
+  const { city, metrics, preference, profile, roomSizeSqFt, customRoutine } = params;
   const resolvedSource = resolveSource(preference, metrics, 'cpcb');
   const currentMeasurement = deriveSelectedCurrentMeasurement(resolvedSource, metrics);
 
@@ -214,7 +212,6 @@ export function prepareCurrentSourcePlanInput(params: {
     profile,
     roomSizeSqFt,
     customRoutine,
-    geminiApiKey,
     currentAmbientPm25: currentMeasurement.pm25,
     currentAmbientUsAqi: currentMeasurement.usAqi,
     currentAmbientCpcbAqi: currentMeasurement.cpcbAqi,
@@ -461,6 +458,8 @@ export function generateLocalHeuristicPlan(req: PlanGenerationRequest): Recommen
     summaryAdvisory,
     routineShifts,
     corsiRosenthalBox: crBox,
+    isAiGenerated: false,
+    explanationSource: 'deterministic_fallback',
     impactMetrics: {
       totalInhaledBaselineUg: totalBaseline,
       totalInhaledOptimizedUg: totalOptimized,

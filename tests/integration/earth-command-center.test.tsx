@@ -144,7 +144,6 @@ describe('Earth Command Center & World Data Redesign (PR C)', () => {
           onOpenExplainer={vi.fn()}
           onOpenRwa={vi.fn()}
           onOpenMultiSource={vi.fn()}
-          hasCustomKey={false}
         />
       );
 

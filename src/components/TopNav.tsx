@@ -13,7 +13,6 @@ interface TopNavProps {
   onOpenSchoolAdvisory?: () => void;
   onOpenShare?: () => void;
   onOpenMultiSource?: () => void;
-  hasCustomKey: boolean;
   isDarkMode?: boolean;
   onToggleTheme?: () => void;
 }
@@ -21,7 +20,6 @@ interface TopNavProps {
 export const TopNav: React.FC<TopNavProps> = ({
   onOpenSettings,
   onOpenMultiSource,
-  hasCustomKey,
   isDarkMode = true,
   onToggleTheme,
 }) => {
@@ -127,9 +125,7 @@ export const TopNav: React.FC<TopNavProps> = ({
             aria-label="Open AI and Sensor Settings"
           >
             <Settings className="w-3.5 h-3.5 text-sage-600 dark:text-emerald-400" />
-            <span className="hidden sm:inline">
-              {hasCustomKey ? 'Gemini Active' : 'AI Engine'}
-            </span>
+            <span className="hidden sm:inline">AI Engine</span>
           </motion.button>
 
           {/* GitHub Repo */}

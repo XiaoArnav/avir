@@ -76,7 +76,6 @@ describe('Hero & Navigation Experience (Stage 2 & 3 Upgrades)', () => {
         onOpenSettings={vi.fn()}
         onOpenExplainer={vi.fn()}
         onOpenRwa={vi.fn()}
-        hasCustomKey={false}
         isDarkMode={true}
         onToggleTheme={vi.fn()}
       />

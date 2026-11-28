@@ -50,6 +50,7 @@ interface RoutineBuilderProps {
   onAcceptShift?: (activityId: string, newStart: string, newEnd: string) => void;
   onRejectShift?: (activityId: string) => void;
   aiExplanation?: AiPlanExplanation;
+  explanationSource?: 'llm_generated' | 'deterministic_fallback' | null;
 }
 
 export const RoutineBuilder: React.FC<RoutineBuilderProps> = ({
@@ -61,6 +62,7 @@ export const RoutineBuilder: React.FC<RoutineBuilderProps> = ({
   onAcceptShift,
   onRejectShift,
   aiExplanation,
+  explanationSource,
 }) => {
   const [schedule, setSchedule] = useState<DailySchedule>(() => loadScheduleFromStorage());
   const [isEditingModalOpen, setIsEditingModalOpen] = useState(false);
@@ -300,13 +302,18 @@ export const RoutineBuilder: React.FC<RoutineBuilderProps> = ({
         </div>
       )}
 
-      {/* AI Explanation Banner */}
+      {/* AI / Deterministic Explanation Banner */}
       {aiExplanation && (
         <div className="p-4 rounded-xl bg-blue-500/10 border border-blue-500/20 text-xs space-y-2">
           <div className="flex items-center gap-2 font-bold text-blue-700 dark:text-blue-400 flex-wrap">
             <Sparkles className="w-4 h-4 text-blue-500" />
             <span>{aiExplanation.summary}</span>
             <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-blue-100 dark:bg-blue-900/40 text-blue-800 dark:text-blue-300">
+              {explanationSource === 'llm_generated'
+                ? 'AI-Assisted'
+                : 'Deterministic Fallback'}
+            </span>
+            <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-stone-100 dark:bg-zinc-800 text-stone-700 dark:text-zinc-300">
               {aiExplanation.modelAttribution}
             </span>
           </div>

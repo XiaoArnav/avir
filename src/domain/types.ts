@@ -524,6 +524,7 @@ export interface RecommendationPlan {
   routineShifts: RoutineItem[];
   corsiRosenthalBox: CorsiRosenthalBoxSpec;
   isAiGenerated?: boolean;
+  explanationSource?: 'llm_generated' | 'deterministic_fallback';
   impactMetrics: {
     totalInhaledBaselineUg: number | null;
     totalInhaledOptimizedUg: number | null;

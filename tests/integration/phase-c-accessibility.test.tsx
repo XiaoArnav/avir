@@ -35,8 +35,6 @@ describe('AVIR Step 21: Accessibility and Inclusive Interaction (WCAG 2.2 AA Com
       <SettingsModal
         isOpen={true}
         onClose={() => {}}
-        geminiApiKey=""
-        onSaveKey={() => {}}
       />
     );
     expect(settingsHtml).toContain('role="dialog"');
