@@ -219,7 +219,6 @@ describe('AVIR CRITICAL PRODUCTION DATA INTEGRITY HOTFIX — Regression Verifica
           onOpenExplainer: () => {},
           onOpenRwa: () => {},
           onOpenMultiSource: () => {},
-          hasCustomKey: false,
         })
       );
 

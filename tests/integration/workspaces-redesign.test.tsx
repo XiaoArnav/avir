@@ -49,19 +49,18 @@ describe('Workspaces & Supporting UI Redesign (PR D)', () => {
   });
 
   describe('SettingsModal AI Engine Controls', () => {
-    it('renders with holographic styling, HUD brackets, and dual engine notice', () => {
+    it('renders with holographic styling, HUD brackets, and server-managed Gemini notice', () => {
       const html = ReactDOMServer.renderToString(
         <SettingsModal
           isOpen={true}
           onClose={vi.fn()}
-          geminiApiKey=""
-          onSaveKey={vi.fn()}
         />
       );
 
       expect(html).toContain('hud-corner-brackets');
-      expect(html).toContain('Dual-Engine Safety');
-      expect(html).toContain('Google Gemini API Key');
+      expect(html).toContain('Gemini AI explanations');
+      expect(html).toContain('GEMINI_API_KEY');
+      expect(html).not.toContain('Google Gemini API Key');
     });
   });
 });

@@ -88,6 +88,7 @@ export default function Home() {
   const [plan, setPlan] = useState<RecommendationPlan | null>(null);
   const [deterministicPlan, setDeterministicPlan] = useState<DeterministicPlanResult | null>(null);
   const [aiExplanation, setAiExplanation] = useState<AiPlanExplanation | null>(null);
+  const [aiExplanationSource, setAiExplanationSource] = useState<'llm_generated' | 'deterministic_fallback' | null>(null);
   const planGenIdRef = React.useRef(0);
 
   // Modals State
@@ -98,7 +99,6 @@ export default function Home() {
   const [isShareModalOpen, setIsShareModalOpen] = useState(false);
   const [isMultiSourceModalOpen, setIsMultiSourceModalOpen] = useState(false);
   const [isFirstVisitModalOpen, setIsFirstVisitModalOpen] = useState(false);
-  const [geminiApiKey, setGeminiApiKey] = useState('');
   const [isDarkMode, setIsDarkMode] = useState(true);
   const [sourcePreference, setSourcePreference] = useState<SourcePreference>(DEFAULT_SOURCE_PREFERENCE);
   const [isPreferencesHydrated, setIsPreferencesHydrated] = useState(false);
@@ -199,7 +199,6 @@ export default function Home() {
       profile,
       roomSizeSqFt,
       customRoutine,
-      geminiApiKey,
     });
 
     if (
@@ -334,6 +333,7 @@ export default function Home() {
     setPlan(null); // Clear stale previous city plan immediately
     setDeterministicPlan(null);
     setAiExplanation(null);
+    setAiExplanationSource(null);
     setSelectedCity(loc);
   }, [selectedCity.id, selectedCity.name]);
 
@@ -430,7 +430,6 @@ export default function Home() {
         onOpenSchoolAdvisory={() => setIsSchoolModalOpen(true)}
         onOpenShare={() => setIsShareModalOpen(true)}
         onOpenMultiSource={() => setIsMultiSourceModalOpen(true)}
-        hasCustomKey={Boolean(geminiApiKey)}
         isDarkMode={isDarkMode}
         onToggleTheme={() => setIsDarkMode(!isDarkMode)}
       />
@@ -613,12 +612,14 @@ export default function Home() {
               currentPm25={currentSourceMeasurement.pm25}
               proposedShifts={deterministicPlan?.activityShifts}
               aiExplanation={aiExplanation || undefined}
+              explanationSource={aiExplanationSource}
               onScheduleChange={() => {
                 planGenIdRef.current += 1;
                 setIsPlanGenerating(false);
                 setPlannerMessage('');
                 setDeterministicPlan(null);
                 setAiExplanation(null);
+                setAiExplanationSource(null);
               }}
               onRejectShift={(activityId) => {
                 if (deterministicPlan) {
@@ -639,6 +640,7 @@ export default function Home() {
                 setPlannerMessage('');
                 setDeterministicPlan(null);
                 setAiExplanation(null);
+                setAiExplanationSource(null);
                 setIsPlanGenerating(true);
                 try {
                   const savedSched = loadScheduleFromStorage();
@@ -662,6 +664,11 @@ export default function Home() {
                     }
                     if (data.aiExplanation) {
                       setAiExplanation(data.aiExplanation);
+                      setAiExplanationSource(
+                        data.explanationSource === 'llm_generated' && data.isAiGenerated === true
+                          ? 'llm_generated'
+                          : 'deterministic_fallback'
+                      );
                     }
                   }
                 } catch (e) {
@@ -794,8 +801,6 @@ export default function Home() {
       <SettingsModal
         isOpen={isSettingsOpen}
         onClose={() => setIsSettingsOpen(false)}
-        geminiApiKey={geminiApiKey}
-        onSaveKey={setGeminiApiKey}
       />
 
       <RwaBulletinModal
