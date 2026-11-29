@@ -20,14 +20,24 @@ export interface UseAccessibleDialogOptions {
  */
 export function useAccessibleDialog({ isOpen, onClose, dialogRef }: UseAccessibleDialogOptions) {
   const previouslyFocusedElementRef = useRef<HTMLElement | null>(null);
+  const onCloseRef = useRef(onClose);
+  onCloseRef.current = onClose;
 
   const getFocusableElements = useCallback(() => {
-    if (!dialogRef.current) return [];
+    const dialogEl = dialogRef.current;
+    if (!dialogEl || typeof dialogEl.querySelectorAll !== 'function') return [];
     return Array.from(
-      dialogRef.current.querySelectorAll<HTMLElement>(
+      dialogEl.querySelectorAll<HTMLElement>(
         'a[href], button:not([disabled]), textarea:not([disabled]), input:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])'
       )
-    );
+    ).filter((el) => {
+      if (el.getAttribute('aria-hidden') === 'true') return false;
+      if (typeof window !== 'undefined' && typeof window.getComputedStyle === 'function') {
+        const style = window.getComputedStyle(el);
+        if (style.display === 'none' || style.visibility === 'hidden') return false;
+      }
+      return true;
+    });
   }, [dialogRef]);
 
   useEffect(() => {
@@ -44,22 +54,23 @@ export function useAccessibleDialog({ isOpen, onClose, dialogRef }: UseAccessibl
     // Focus first focusable element or dialog container
     const timer = setTimeout(() => {
       const focusable = getFocusableElements();
-      if (focusable.length > 0) {
+      if (focusable.length > 0 && typeof focusable[0].focus === 'function') {
         focusable[0].focus();
-      } else if (dialogRef.current) {
+      } else if (dialogRef.current && typeof dialogRef.current.focus === 'function') {
         dialogRef.current.focus();
       }
     }, 50);
 
-    // Keyboard handlers (Escape to close, Tab to cycle)
+    // Keyboard handlers (Escape to close, Tab to cycle inside dialog)
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         e.preventDefault();
-        onClose();
+        onCloseRef.current();
         return;
       }
 
       if (e.key === 'Tab') {
+        const dialogEl = dialogRef.current;
         const focusable = getFocusableElements();
         if (focusable.length === 0) {
           e.preventDefault();
@@ -68,14 +79,18 @@ export function useAccessibleDialog({ isOpen, onClose, dialogRef }: UseAccessibl
 
         const first = focusable[0];
         const last = focusable[focusable.length - 1];
+        const active = document.activeElement as HTMLElement | null;
+        const isInsideDialog = Boolean(
+          dialogEl && active && typeof dialogEl.contains === 'function' && dialogEl.contains(active)
+        );
 
         if (e.shiftKey) {
-          if (document.activeElement === first) {
+          if (!isInsideDialog || active === dialogEl || active === first) {
             e.preventDefault();
             last.focus();
           }
         } else {
-          if (document.activeElement === last) {
+          if (!isInsideDialog || active === last) {
             e.preventDefault();
             first.focus();
           }
@@ -83,19 +98,24 @@ export function useAccessibleDialog({ isOpen, onClose, dialogRef }: UseAccessibl
       }
     };
 
-    window.addEventListener('keydown', handleKeyDown);
+    const canListenWindow = typeof window !== 'undefined' && typeof window.addEventListener === 'function';
+    if (canListenWindow) {
+      window.addEventListener('keydown', handleKeyDown);
+    }
 
     return () => {
       clearTimeout(timer);
       document.body.style.overflow = originalOverflow;
-      window.removeEventListener('keydown', handleKeyDown);
+      if (canListenWindow && typeof window.removeEventListener === 'function') {
+        window.removeEventListener('keydown', handleKeyDown);
+      }
 
       // Restore focus to previous element
       if (previouslyFocusedElementRef.current && typeof previouslyFocusedElementRef.current.focus === 'function') {
         previouslyFocusedElementRef.current.focus();
       }
     };
-  }, [isOpen, onClose, getFocusableElements, dialogRef]);
+  }, [isOpen, getFocusableElements, dialogRef]);
 }
 
 export interface AccessibleDialogProps {

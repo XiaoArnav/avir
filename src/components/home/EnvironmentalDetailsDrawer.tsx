@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useRef, useMemo } from 'react';
+import React, { useRef, useMemo } from 'react';
 import {
   X,
   Activity,
@@ -18,6 +18,7 @@ import { GeocodedLocation } from '@/services/telemetry-service';
 import { AqiStandard } from '@/services/geo/geographic-observation-adapter';
 import { TelemetryReadout } from '@/components/ui/futuristic';
 import { ResolvedSourceData } from '@/services/source-control/source-control-types';
+import { useAccessibleDialog } from '@/components/ui/AccessibleDialog';
 
 export interface EnvironmentalDetailsDrawerProps {
   isOpen: boolean;
@@ -58,16 +59,7 @@ export function EnvironmentalDetailsDrawer({
 }: EnvironmentalDetailsDrawerProps) {
   const drawerRef = useRef<HTMLDivElement>(null);
 
-  // Close on Escape key press
-  useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && isOpen) {
-        onClose();
-      }
-    };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [isOpen, onClose]);
+  useAccessibleDialog({ isOpen, onClose, dialogRef: drawerRef });
 
   const isForecastSelected = Boolean(selectedTemporalPoint?.isForecast);
 
@@ -157,16 +149,17 @@ export function EnvironmentalDetailsDrawer({
 
   return (
     <div
+      ref={drawerRef}
       role="dialog"
       aria-modal="true"
       aria-label={`Detailed Environmental Intelligence for ${city.name}`}
-      className="fixed inset-0 z-50 flex justify-end bg-black/60 backdrop-blur-sm transition-opacity animate-in fade-in duration-200"
+      tabIndex={-1}
+      className="fixed inset-0 z-50 flex justify-end bg-black/60 backdrop-blur-sm transition-opacity animate-in fade-in duration-200 focus:outline-none"
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
     >
       <div
-        ref={drawerRef}
         className="relative w-full max-w-lg h-full overflow-y-auto bg-stone-900/95 dark:bg-[#040814]/95 border-l border-stone-200/20 dark:border-sky-500/25 p-5 sm:p-6 shadow-2xl flex flex-col justify-between text-ink-primary dark:text-white animate-in slide-in-from-right duration-250"
       >
         {/* Top Header */}
@@ -174,7 +167,7 @@ export function EnvironmentalDetailsDrawer({
           <div className="flex items-center justify-between pb-4 border-b border-stone-200/20 dark:border-sky-500/20">
             <div>
               <div className="flex items-center gap-2">
-                <span className="w-2.5 h-2.5 rounded-full bg-sky-400 animate-pulse" />
+                <span className="w-2.5 h-2.5 rounded-full bg-sky-400 animate-pulse" aria-hidden="true" />
                 <span className="text-[11px] font-bold tracking-wider uppercase text-sky-400 telemetry-mono">
                   ENVIRONMENTAL INSPECTOR
                 </span>
@@ -188,10 +181,10 @@ export function EnvironmentalDetailsDrawer({
             <button
               type="button"
               onClick={onClose}
-              className="p-2 rounded-xl text-slate-400 hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
+              className="p-2 rounded-xl text-slate-300 hover:text-white hover:bg-white/10 transition-colors focus-visible-ring cursor-pointer"
               aria-label="Close environmental details drawer"
             >
-              <X className="w-5 h-5" />
+              <X className="w-5 h-5" aria-hidden="true" />
             </button>
           </div>
 

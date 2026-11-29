@@ -436,7 +436,7 @@ export function EarthCommandCenter({
         {/* Foreground Floating Controls Layer (unobtrusive, allows 80% globe visibility) */}
         <div className="relative z-10 w-full p-4 sm:p-6 flex justify-between items-start pointer-events-none">
           {/* Top-Left Compact Floating City Card (Part 2.3) */}
-          <div className="pointer-events-auto">
+          <div className="pointer-events-auto w-full max-w-[340px] min-w-0">
             <CompactCityCard
               cityName={currentCity.name}
               admin1={currentCity.admin1}
