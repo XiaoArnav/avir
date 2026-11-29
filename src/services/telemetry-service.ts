@@ -89,6 +89,66 @@ export interface GeocodedLocation {
   longitude: number;
 }
 
+/**
+ * Parses and validates a persisted GeocodedLocation JSON string from browser storage.
+ * Returns null if the JSON is malformed, required identity/location fields are invalid,
+ * or coordinates are outside physical Earth bounds.
+ */
+export function parseSavedLocation(rawJson: string | null): GeocodedLocation | null {
+  if (typeof rawJson !== 'string' || rawJson.trim().length === 0) {
+    return null;
+  }
+
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(rawJson);
+  } catch {
+    return null;
+  }
+
+  if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+    return null;
+  }
+
+  const candidate = parsed as Record<string, unknown>;
+  if (typeof candidate.id !== 'number' || !Number.isFinite(candidate.id)) {
+    return null;
+  }
+  if (typeof candidate.name !== 'string' || candidate.name.trim().length === 0) {
+    return null;
+  }
+  if (typeof candidate.country !== 'string' || candidate.country.trim().length === 0) {
+    return null;
+  }
+  if (candidate.admin1 !== undefined && typeof candidate.admin1 !== 'string') {
+    return null;
+  }
+  if (candidate.countryCode !== undefined && typeof candidate.countryCode !== 'string') {
+    return null;
+  }
+  if (
+    typeof candidate.latitude !== 'number' ||
+    typeof candidate.longitude !== 'number' ||
+    !isValidCoordinate(candidate.latitude, candidate.longitude)
+  ) {
+    return null;
+  }
+
+  return {
+    id: candidate.id,
+    name: candidate.name.trim(),
+    country: candidate.country.trim(),
+    latitude: candidate.latitude,
+    longitude: candidate.longitude,
+    ...(typeof candidate.admin1 === 'string' && candidate.admin1.trim().length > 0
+      ? { admin1: candidate.admin1 }
+      : {}),
+    ...(typeof candidate.countryCode === 'string' && candidate.countryCode.trim().length > 0
+      ? { countryCode: candidate.countryCode }
+      : {}),
+  };
+}
+
 export const PREDEFINED_INDIAN_CITIES: GeocodedLocation[] = [
   { id: 1, name: 'Delhi-NCR', admin1: 'Delhi', country: 'India', countryCode: 'IN', latitude: 28.6139, longitude: 77.2090 },
   { id: 2, name: 'Patna', admin1: 'Bihar', country: 'India', countryCode: 'IN', latitude: 25.5941, longitude: 85.1376 },
