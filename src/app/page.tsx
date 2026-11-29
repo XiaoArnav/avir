@@ -36,6 +36,7 @@ import { getAQICategory } from '@/domain/air-math';
 import {
   fetchLiveAtmosphericMetrics,
   GeocodedLocation,
+  parseSavedLocation,
   PREDEFINED_INDIAN_CITIES,
 } from '@/services/telemetry-service';
 import {
@@ -140,11 +141,9 @@ export default function Home() {
 
         const hasOnboarded = localStorage.getItem('avir_location_onboarded_v1');
         const savedCityJson = localStorage.getItem('avir_selected_city_v1');
-        if (savedCityJson) {
-          const parsed = JSON.parse(savedCityJson);
-          if (parsed && typeof parsed.name === 'string' && typeof parsed.latitude === 'number' && typeof parsed.longitude === 'number') {
-            setSelectedCity(parsed);
-          }
+        const savedCity = parseSavedLocation(savedCityJson);
+        if (savedCity) {
+          setSelectedCity(savedCity);
         } else if (!hasOnboarded) {
           setIsFirstVisitModalOpen(true);
         }
@@ -303,6 +302,15 @@ export default function Home() {
     };
   }, [selectedCity, isPreferencesHydrated]);
 
+  const invalidateRoutineOptimization = useCallback(() => {
+    planGenIdRef.current += 1;
+    setIsPlanGenerating(false);
+    setPlannerMessage('');
+    setDeterministicPlan(null);
+    setAiExplanation(null);
+    setAiExplanationSource(null);
+  }, []);
+
   // Handle city selection with clean transition and strict privacy-conscious persistence (Fix G)
   const handleCitySelect = useCallback((
     loc: GeocodedLocation,
@@ -320,22 +328,17 @@ export default function Home() {
       }
     }
 
-    planGenIdRef.current += 1;
+    invalidateRoutineOptimization();
     activeManualPlanGenRef.current += 1;
     coordinatorRef.current.invalidatePendingTelemetry();
     coordinatorRef.current.invalidatePendingPlans();
-    setIsPlanGenerating(false);
-    setPlannerMessage('');
     setIsTelemetryLoading(true);
     setSelectedTemporalPoint(null); // Reset temporal scrubber to live observation on city change
     latestMetricsRef.current = null;
     setMetrics(null); // Clear stale city metrics immediately
     setPlan(null); // Clear stale previous city plan immediately
-    setDeterministicPlan(null);
-    setAiExplanation(null);
-    setAiExplanationSource(null);
     setSelectedCity(loc);
-  }, [selectedCity.id, selectedCity.name]);
+  }, [selectedCity.id, selectedCity.name, invalidateRoutineOptimization]);
 
   // Switch active environmental source while invalidating in-flight plans and preserving forecasts/telemetry (Fix G)
   const handleUpdateSourcePreference = (pref: SourcePreference) => {
@@ -343,6 +346,7 @@ export default function Home() {
     setSourcePreference(pref);
     saveSourcePreference(pref);
     coordinatorRef.current.invalidatePendingPlans();
+    invalidateRoutineOptimization();
     setPlan(null);
 
     const activeMetrics = latestMetricsRef.current;
@@ -370,6 +374,7 @@ export default function Home() {
       if (!coordinatorRef.current.isTelemetryResponseValid(ctx)) return;
 
       latestMetricsRef.current = data;
+      invalidateRoutineOptimization();
       setMetrics(data);
       await generateCoordinatedPlan(data, sourcePreferenceRef.current);
     } catch (err: unknown) {
@@ -539,7 +544,7 @@ export default function Home() {
               currentLongitude={selectedCity.longitude}
               currentTimestamp={metrics?.timestamp ?? null}
               currentModelDomain="cams_global"
-              currentSourceKind={metrics?.groundStation ? 'ground_station' : 'atmospheric_model'}
+              currentSourceKind={metrics?.provenance === 'observed' ? 'ground_station' : 'atmospheric_model'}
               currentStatus={metrics?.status ?? null}
             />
 
@@ -561,6 +566,7 @@ export default function Home() {
                 profile={profile}
                 onChangeProfile={(newProfile) => {
                   coordinatorRef.current.invalidatePendingPlans();
+                  invalidateRoutineOptimization();
                   setProfile(newProfile);
                 }}
                 roomSizeSqFt={roomSizeSqFt}
@@ -613,14 +619,7 @@ export default function Home() {
               proposedShifts={deterministicPlan?.activityShifts}
               aiExplanation={aiExplanation || undefined}
               explanationSource={aiExplanationSource}
-              onScheduleChange={() => {
-                planGenIdRef.current += 1;
-                setIsPlanGenerating(false);
-                setPlannerMessage('');
-                setDeterministicPlan(null);
-                setAiExplanation(null);
-                setAiExplanationSource(null);
-              }}
+              onScheduleChange={invalidateRoutineOptimization}
               onRejectShift={(activityId) => {
                 if (deterministicPlan) {
                   setDeterministicPlan({
