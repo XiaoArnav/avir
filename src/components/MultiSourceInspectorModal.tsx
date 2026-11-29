@@ -484,8 +484,8 @@ export const MultiSourceInspectorModal: React.FC<MultiSourceInspectorModalProps>
         </div>
 
         {/* Quick Jump Navigation */}
-        <div className="flex items-center justify-between gap-2 -mt-2">
-          <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center justify-between gap-2 -mt-2">
+          <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"
               onClick={() => sourceControlSectionRef.current?.scrollIntoView({ behavior: 'smooth' })}

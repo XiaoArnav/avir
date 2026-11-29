@@ -14,6 +14,7 @@ import { GeocodedLocation, PREDEFINED_INDIAN_CITIES } from '@/services/telemetry
 import { WORLD_METROS } from '@/services/world-telemetry-service';
 import { LocationSelectionSource } from '@/domain/types';
 import { createGpsFallbackLocation } from './gps-location-fallback';
+import { useAccessibleDialog } from '@/components/ui/AccessibleDialog';
 
 export interface FirstVisitLocationModalProps {
   isOpen: boolean;
@@ -32,6 +33,7 @@ export function FirstVisitLocationModal({
   const [searchQuery, setSearchQuery] = useState('');
   const [, setIsSearchActive] = useState(false);
 
+  const dialogRef = useRef<HTMLDivElement>(null);
   const gpsRequestGenRef = useRef(0);
   const gpsAbortControllerRef = useRef<AbortController | null>(null);
   const gpsTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -51,6 +53,23 @@ export function FirstVisitLocationModal({
       gpsTimerRef.current = null;
     }
   }, []);
+
+  // Explore without Location (Default Example City) — reused by X dismiss button and Escape key
+  const handleExploreWithoutLocation = useCallback(() => {
+    invalidatePendingGps();
+    try {
+      localStorage.setItem('avir_location_onboarded_v1', 'true');
+    } catch {}
+    // Clearly marked as Example City (Delhi-NCR)
+    onSelectCity(PREDEFINED_INDIAN_CITIES[0]);
+    onClose();
+  }, [invalidatePendingGps, onClose, onSelectCity]);
+
+  useAccessibleDialog({
+    isOpen,
+    onClose: handleExploreWithoutLocation,
+    dialogRef,
+  });
 
   useEffect(() => {
     if (!isOpen) {
@@ -158,18 +177,7 @@ export function FirstVisitLocationModal({
     );
   };
 
-  // 2. Explore without Location (Default Example City)
-  const handleExploreWithoutLocation = () => {
-    invalidatePendingGps();
-    try {
-      localStorage.setItem('avir_location_onboarded_v1', 'true');
-    } catch {}
-    // Clearly marked as Example City (Delhi-NCR)
-    onSelectCity(PREDEFINED_INDIAN_CITIES[0]);
-    onClose();
-  };
-
-  // 3. Explicit Manual City Selection (Predefined Indian or World Metro)
+  // 2. Explicit Manual City Selection (Predefined Indian or World Metro)
   const handleManualCitySelect = (location: GeocodedLocation) => {
     invalidatePendingGps();
     try {
@@ -195,17 +203,22 @@ export function FirstVisitLocationModal({
 
   return (
     <div
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="location-dialog-title"
+      role="presentation"
       className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-md animate-in fade-in duration-200"
     >
-      <div className="relative w-full max-w-md rounded-3xl bg-stone-900/95 dark:bg-[#060b18]/95 border border-stone-200/20 dark:border-sky-500/30 p-6 shadow-2xl text-white">
+      <div
+        ref={dialogRef}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="location-dialog-title"
+        tabIndex={-1}
+        className="relative w-full max-w-md max-h-[90vh] overflow-y-auto rounded-3xl bg-stone-900/95 dark:bg-[#060b18]/95 border border-stone-200/20 dark:border-sky-500/30 p-5 sm:p-6 shadow-2xl text-white focus:outline-none"
+      >
         {/* Header */}
         <div className="flex items-start justify-between gap-3 mb-4">
           <div>
             <div className="flex items-center gap-1.5 text-xs text-sky-400 font-bold uppercase tracking-wider telemetry-mono">
-              <Globe2 className="w-4 h-4 text-sky-400" />
+              <Globe2 className="w-4 h-4 text-sky-400" aria-hidden="true" />
               <span>Avir Earth Intelligence</span>
             </div>
             <h2 id="location-dialog-title" className="text-xl font-black text-white mt-1">
@@ -219,10 +232,10 @@ export function FirstVisitLocationModal({
           <button
             type="button"
             onClick={handleExploreWithoutLocation}
-            className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
+            className="p-2 rounded-lg text-slate-300 hover:text-white hover:bg-white/10 transition-colors focus-visible-ring cursor-pointer"
             aria-label="Dismiss location selection"
           >
-            <X className="w-5 h-5" />
+            <X className="w-5 h-5" aria-hidden="true" />
           </button>
         </div>
 
@@ -233,7 +246,7 @@ export function FirstVisitLocationModal({
             type="button"
             onClick={handleRequestGeolocation}
             disabled={geoStatus === 'requesting'}
-            className="w-full flex items-center gap-3.5 p-3.5 rounded-2xl bg-sky-500/15 hover:bg-sky-500/25 border border-sky-500/40 text-left transition-all cursor-pointer group"
+            className="w-full flex items-center gap-3.5 p-3.5 rounded-2xl bg-sky-500/15 hover:bg-sky-500/25 border border-sky-500/40 text-left transition-all focus-visible-ring cursor-pointer group"
           >
             <div className="w-10 h-10 rounded-xl bg-sky-500/20 flex items-center justify-center text-sky-400 shrink-0">
               {geoStatus === 'requesting' ? (
@@ -275,14 +288,18 @@ export function FirstVisitLocationModal({
           {/* Option 2: Search for a City */}
           <div className="p-3.5 rounded-2xl bg-white/5 border border-white/10">
             <div className="flex items-center gap-2 mb-2">
-              <Search className="w-4 h-4 text-slate-400" />
-              <span className="text-xs font-bold text-white uppercase tracking-wider telemetry-mono">
+              <Search className="w-4 h-4 text-slate-300" aria-hidden="true" />
+              <label
+                htmlFor="first-visit-city-search"
+                className="text-xs font-bold text-white uppercase tracking-wider telemetry-mono"
+              >
                 Search for a City
-              </span>
+              </label>
             </div>
 
             <div className="relative">
               <input
+                id="first-visit-city-search"
                 type="text"
                 value={searchQuery}
                 onChange={(e) => {
@@ -290,7 +307,7 @@ export function FirstVisitLocationModal({
                   setIsSearchActive(true);
                 }}
                 placeholder="Search Delhi, Mumbai, Bengaluru, Tokyo..."
-                className="w-full px-3 py-2 rounded-xl bg-black/40 border border-white/15 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-sky-400"
+                className="w-full px-3 py-2 rounded-xl bg-black/40 border border-white/15 text-xs text-white placeholder-slate-400 focus:outline-none focus:border-sky-400 focus-visible-ring"
               />
             </div>
 
@@ -301,7 +318,7 @@ export function FirstVisitLocationModal({
                   key={city.id}
                   type="button"
                   onClick={() => handleManualCitySelect(city)}
-                  className="px-2.5 py-1 rounded-lg text-xs font-medium bg-white/10 hover:bg-sky-500 hover:text-black transition-colors cursor-pointer"
+                  className="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-white/10 hover:bg-sky-500 hover:text-black transition-colors focus-visible-ring cursor-pointer"
                 >
                   {city.name}
                 </button>
@@ -320,7 +337,7 @@ export function FirstVisitLocationModal({
                       longitude: city.longitude,
                     })
                   }
-                  className="px-2.5 py-1 rounded-lg text-xs font-medium bg-sky-950/60 border border-sky-500/20 text-sky-200 hover:bg-sky-500 hover:text-black transition-colors cursor-pointer"
+                  className="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-sky-950/60 border border-sky-500/20 text-sky-200 hover:bg-sky-500 hover:text-black transition-colors focus-visible-ring cursor-pointer"
                 >
                   {city.name} ({city.countryCode})
                 </button>
@@ -332,13 +349,13 @@ export function FirstVisitLocationModal({
           <button
             type="button"
             onClick={handleExploreWithoutLocation}
-            className="w-full flex items-center justify-between p-3 rounded-2xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs text-slate-300 hover:text-white transition-colors cursor-pointer"
+            className="w-full flex items-center justify-between gap-2 p-3 rounded-2xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs text-slate-200 hover:text-white transition-colors focus-visible-ring cursor-pointer"
           >
             <div className="flex items-center gap-2">
-              <Globe2 className="w-4 h-4 text-slate-400" />
+              <Globe2 className="w-4 h-4 text-slate-300" aria-hidden="true" />
               <span>Explore without location</span>
             </div>
-            <span className="text-[11px] text-slate-500 telemetry-mono">
+            <span className="text-[11px] text-slate-300 telemetry-mono">
               Loads Delhi-NCR (Example)
             </span>
           </button>

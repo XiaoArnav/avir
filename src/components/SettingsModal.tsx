@@ -33,7 +33,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
         aria-modal="true"
         aria-labelledby="settings-title"
         tabIndex={-1}
-        className="w-full max-w-md rounded-3xl bg-white/95 dark:bg-[#060b18]/95 backdrop-blur-2xl border border-stone-200/90 dark:border-sky-500/30 p-6 shadow-2xl space-y-5 animate-in fade-in zoom-in-95 duration-150 transition-colors focus:outline-none hud-corner-brackets"
+        className="w-full max-w-md max-h-[90vh] overflow-y-auto rounded-3xl bg-white/95 dark:bg-[#060b18]/95 backdrop-blur-2xl border border-stone-200/90 dark:border-sky-500/30 p-5 sm:p-6 shadow-2xl space-y-5 animate-in fade-in zoom-in-95 duration-150 transition-colors focus:outline-none hud-corner-brackets"
       >
         <div className="flex items-center justify-between border-b border-stone-200 dark:border-zinc-800 pb-3">
           <div className="flex items-center gap-2">
@@ -76,7 +76,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
             <span className="block font-semibold text-ink dark:text-zinc-200 mb-1">
               Location &amp; Privacy Controls
             </span>
-            <p className="text-[10px] text-stone-500 dark:text-zinc-500 mb-2">
+            <p className="text-[11px] text-stone-600 dark:text-zinc-400 mb-2">
               Clear your locally stored city preference and coordinate cache to reset to first-visit defaults.
             </p>
             <button
