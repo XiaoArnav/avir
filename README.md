@@ -14,7 +14,7 @@ Avir is an open-source atmospheric intelligence platform that combines interacti
 [![TypeScript 5.7](https://img.shields.io/badge/TypeScript-5.7-3178c6.svg?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
 [![CesiumJS + Three.js](https://img.shields.io/badge/CesiumJS_%2B_Three.js-06b6d4.svg)](https://cesium.com/)
 
-**[Launch Live Demo](https://avir-blue.vercel.app)** · **[Try Avir in 30 Seconds](#try-avir-in-30-seconds)** · **[Explore Source Code](https://github.com/XiaoArnav/avir)** · **[API Reference](#api-reference)**
+**[Launch Live Demo](https://avir-blue.vercel.app)** · **[Watch Demo Video](https://youtu.be/ESzoRPWU7CU)** · **[Try Avir in 30 Seconds](#try-avir-in-30-seconds)** · **[Explore Source Code](https://github.com/XiaoArnav/avir)** · **[API Reference](#api-reference)**
 
 </div>
 
@@ -62,7 +62,7 @@ Avir connects raw atmospheric science to daily human decisions through five tran
 | **Global Wind Intelligence** | Animated GPU streamlines from **NOAA GFS `0.25°`** (`00/06/12/18z`) and **ECMWF IFS `0.25°`** (`00/12z` & `06/18z`) via a pure-TS GRIB2 pipeline, plus `Speed`, `2 m Air Temperature`, and `MSL Pressure` overlays (`km/h`, `m/s`, `mph`), pause control, and click-to-inspect vectors. | Supports `-24h` historical cycle matching up to `+384h` (GFS) / `+360h` (IFS `00/12z`; `+144h` on `06/18z`); falls back explicitly to regional Open-Meteo `best_match` probes or `unavailable` states on upstream outages. |
 | **Air Quality Intelligence** | Live toggle between **Indian CPCB NAQI** (8-pollutant statutory index) and **2024 US EPA PM2.5 NAAQS** (`40 CFR Part 58 App G`), multi-source inspector, **5 Source Control modes**, freshness badges, and BYOD monitor support (**AirGradient ONE / Open Air**, **Project Vaayu**) with Barkjohn RH correction. | Ground feeds (`CPCB`, `OpenAQ v3`) activate when optional server keys are configured; otherwise operates on open **Open-Meteo (ECMWF CAMS/IFS)** baseline without fabricating station data. `WebSerial` requires Chrome/Edge/Opera. |
 | **Satellite and Fire Intelligence** | **NASA FIRMS** `VIIRS NOAA-20` 375 m trailing-24h thermal anomalies (`1–1,000 km`), **NASA GIBS** Before/After comparison slider (`VIIRS NOAA-21` True Color & `HLS Sentinel-2` 30 m NBAR), and **Re:Earth / Mapterhorn** quantized-mesh 3D terrain in CesiumJS. | FIRMS works **keyless** via regional 24h CSV archives (with `Global` ocean/border fallback) or with optional `FIRMS_MAP_KEY`. Optical imagery visualizes surface reflectance/smoke rather than measuring ground PM2.5, and cloud cover can obscure swaths. |
-| **Daily Exposure Planning** | Discrete-time inhaled PM2.5 dose engine, customizable **Daily Schedule Builder** (`≤ 15` activities), forecast-driven **Routine Shifter**, **Diurnal BLH Scrubber**, **City Smog Shootout**, **Commute Calculator**, and **Mask & HEPA Lifespan Checker**. | Ventilation rates (`0.008–0.045 m³/min`) model average ~70 kg adult profiles from the US EPA Exposure Factors Handbook (2011) alongside editable microenvironment assumptions. |
+| **Daily Exposure Planning** | Discrete-time inhaled PM2.5 dose engine, customizable **Daily Schedule Builder** (`≤ 15` activities), forecast-driven **Routine Shifter** (with automatic invalidation when profile or source settings change), **Diurnal BLH Scrubber**, **City Smog Shootout**, **Commute Calculator**, and **Mask & HEPA Lifespan Checker**. | Ventilation rates (`0.008–0.045 m³/min`) model average ~70 kg adult profiles from the US EPA Exposure Factors Handbook (2011) alongside editable microenvironment assumptions. |
 | **Clean Home** | **IAQ Engineering Studio**: Air Changes per Hour (`ACH`), exponential well-mixed decay half-life clearance, metric/imperial room sizing, 5 cleaner presets (including **4-Filter & 5-Filter Corsi-Rosenthal Boxes** and commercial HEPA), and customizable INR Bill of Materials. | Assumes a well-mixed indoor air volume without accounting for unmodeled continuous infiltration leaks or outdoor door openings. |
 | **Community Intelligence** | Jurisdiction-aware **CAQM GRAP** regulatory status resolver for Delhi-NCR alongside structured **RWA Bulletin** and **School Safety Advisory** generators (`ShareBulletinModal`). | Strictly enforces administrative NCR jurisdiction checks (`Not Applicable` outside NCR) and never infers legally binding GRAP stages from raw numeric AQI alone. |
 | **AI-Assisted Explanations** | `POST /api/ai/plan` pairs deterministic schedule optimization with qualitative **Gemini 2.5 Flash** situation summaries and plain-language health context. | Optional server `GEMINI_API_KEY`; automatically falls back to deterministic structured explanations if unset, timed out (`8s`), or if output guardrails reject numeric alterations or medical claims. |
@@ -109,9 +109,9 @@ flowchart LR
 
 Avir is engineered around explicit epistemic boundaries verified across its domain services (`src/config/environmental-sources.ts`, [GLOSSARY.md](GLOSSARY.md)):
 
-- **Ground Stations ≠ Atmospheric Models**: Physical monitor observations (`observedAt`) and gridded chemical forecasts (`modelValidAt`) are typed separately and flagged in cross-city shootouts (`comparable` checks) rather than blended silently.
+- **Ground Stations ≠ Atmospheric Models**: Physical monitor observations (`observedAt`) and gridded chemical forecasts (`modelValidAt`) are typed separately; cross-city comparisons (`City Smog Shootout`) use Open-Meteo atmospheric-model provenance cleanly even when a local ground station exists and enforce methodological incompatibility if model vs. station sources mix.
 - **Forecasts Are Not Live Sensor Readings**: Forecast timeline points carry explicit `isForecast` provenance; modeled concentrations never receive synthetic station multipliers to mimic reference monitors.
-- **No Fabricated Fallback Numbers**: Unavailable, stale (`> 24h` age limit), out-of-range (`> 25 km` OpenAQ cap), or unconfigured providers render explicit `unavailable`, `stale_cached`, or `unconfigured` states—while genuine `0 µg/m³` clean-air readings are preserved accurately.
+- **No Fabricated Fallback Numbers**: Unavailable, stale (`> 24h` age limit), out-of-range (`> 25 km` OpenAQ cap), or unconfigured providers render explicit `unavailable`, `stale_cached`, or `not_configured` / unconfigured states—while genuine `0 µg/m³` clean-air readings are preserved accurately.
 - **Stated Physical Assumptions**: Inhaled PM2.5 mass relies on US EPA (2011) adult ventilation rates and transparent microenvironment infiltration factors (`η_micro`); **Berkeley Earth** cigarette equivalence is explicitly excluded from primary clinical health dosages (`exposure-engine.ts`).
 - **Validated AI Boundaries**: `POST /api/ai/plan` strips prompt injections, minimizes personal health flags to sensitivity tiers, rejects LLM responses containing fabricated digits or unsafe medical guarantees, and never relies on AI to perform arithmetic.
 - **Not Medical Advice or Emergency Care**: Calculations follow CPCB, 2024 US EPA PM NAAQS, WHO 2021 guidelines, and Corsi-Rosenthal Box fluid dynamics for educational risk mitigation and routine planning only—not as a substitute for clinical diagnosis or emergency medical care.
@@ -160,7 +160,7 @@ All Route Handlers live in `src/app/api/` and execute server-side with strict va
 ## Local Setup and Environment Variables
 
 ### Prerequisites
-- **Node.js 20+** and `npm`
+- **Node.js 26.x** (`package.json` `"engines": { "node": "26.x" }`) and `npm`
 
 ### Install & Run Locally
 
@@ -176,25 +176,29 @@ Open **[http://localhost:3000](http://localhost:3000)**.
 
 ### Environment Variables
 
-All external API keys are **strictly server-side** and **optional for local startup**. Without any keys, Avir still serves Open-Meteo atmospheric telemetry, NOAA GFS / ECMWF IFS global wind fields, Re:Earth 3D terrain, NASA GIBS satellite reflectance, keyless NASA FIRMS regional fire archives, and deterministic AI routine optimization:
+All external API keys are **strictly server-side** and **optional for local startup**. `.env.example` keeps all optional keys empty so copying it directly to `.env.local` works safely for keyless local execution without sending invalid placeholder credentials.
+
+Without these keys, Avir operates cleanly on open **Open-Meteo** atmospheric models (`ECMWF CAMS/IFS`), **NOAA GFS / ECMWF IFS** global wind fields, **Re:Earth** 3D terrain, **NASA GIBS** satellite reflectance, keyless **NASA FIRMS** regional fire archives, and deterministic physics/routine optimization. Missing credentials never authorize synthetic fallback readings; authenticated ground-station integrations return explicit `not_configured` / unavailable states unless their respective keys are provided:
 
 | Variable | Required? | Purpose |
 | :--- | :--- | :--- |
-| `OPENAQ_API_KEY` | Optional | Enables authenticated **OpenAQ v3** ground sensor queries (`1–25 km`) |
-| `DATA_GOV_IN_API_KEY` | Optional | Enables India OGD (**CPCB / CAAQMS**) official regulatory ground-station feeds |
-| `GEMINI_API_KEY` | Optional | Enables **Gemini 2.5 Flash** qualitative explanations in `POST /api/ai/plan` |
-| `FIRMS_MAP_KEY` | Optional | Enables direct **NASA FIRMS** `VIIRS_NOAA20_NRT` Area API queries instead of keyless `VIIRS_NOAA20_C2_24H` regional CSV archives |
+| `OPENAQ_API_KEY` | Optional | Enables authenticated **OpenAQ v3** physical ground sensor queries (`1–25 km`) in `/api/telemetry/sources`; leave blank when unconfigured |
+| `DATA_GOV_IN_API_KEY` | Optional | Enables India OGD (**CPCB / CAAQMS**) official regulatory ground-station feeds in `/api/telemetry/cpcb`; leave blank when unconfigured |
+| `GEMINI_API_KEY` | Optional | Enables **Gemini 2.5 Flash** qualitative explanations in `POST /api/ai/plan`; deterministic calculations and schedule optimization work identically when left blank |
+| `FIRMS_MAP_KEY` | Optional | Enables direct **NASA FIRMS** `VIIRS_NOAA20_NRT` Area API queries; leave blank to use keyless `VIIRS_NOAA20_C2_24H` regional CSV archives |
 
 ---
 
 ## Testing and CI
 
-The GitHub Actions workflow ([.github/workflows/ci.yml](.github/workflows/ci.yml)) gates pushes and PRs on Node 20:
+The GitHub Actions workflow ([.github/workflows/ci.yml](.github/workflows/ci.yml)) gates pushes and PRs on **Node.js 26.x** (matching the Vercel production runtime):
 
 ```bash
+npm audit --omit=dev --audit-level=moderate
+npm run lint              # ESLint check
 npm test                  # Vitest suite: unit, integration, security & a11y tests
 npx tsc --noEmit          # Strict TypeScript compiler check
-npm run build             # Cesium static asset sync check + Next.js production build
+npm run build             # Cesium static asset sync + Next.js production build
 npx playwright install --with-deps chromium && npm run test:e2e
                           # Chromium E2E suite across e2e/*.spec.ts (starts production server on :3000)
 ```
@@ -206,7 +210,7 @@ npx playwright install --with-deps chromium && npm run test:e2e
 ## Security and Privacy Architecture
 
 - **Strict CSP & HTTP Security Headers** (`next.config.ts`): Enforces `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: strict-origin-when-cross-origin`, `Strict-Transport-Security` (`max-age=63072000; preload`), `Permissions-Policy` locking down camera/microphone/payment while permitting self geolocation, `poweredByHeader: false`, and an allowlisted `Content-Security-Policy` for verified atmospheric, tile, terrain, and NASA GIBS origins.
-- **Ephemeral Geolocation**: Clicking `Locate Me` resolves session coordinates in memory and never persists raw browser GPS coordinates to `localStorage`; server-side reverse geocoding rounds coordinates to 3 decimals (`~110 m`).
+- **Ephemeral Geolocation & Saved Location Integrity**: Clicking `Locate Me` resolves session coordinates in memory and never persists raw browser GPS coordinates to `localStorage`; saved manual selections are validated on restore (`isValidCoordinate` / required fields) before loading, and server-side reverse geocoding rounds coordinates to 3 decimals (`~110 m`).
 - **Zero Client Secret Exposure**: Keys (`GEMINI_API_KEY`, `OPENAQ_API_KEY`, `DATA_GOV_IN_API_KEY`, optional `FIRMS_MAP_KEY`) stay exclusively on the server, pass via headers (`x-goog-api-key`, never query strings for Gemini), and are scrubbed from error messages. Client-supplied Gemini keys in `/api/ai/plan` request payloads are ignored.
 
 ---
@@ -243,7 +247,7 @@ npx playwright install --with-deps chromium && npm run test:e2e
 │   ├── lib/                      # Cache, circuit breaker, rate-limiter, sanitizer & timezones
 │   └── services/                 # FIRMS, GIBS, Global Wind GRIB2, CPCB, OpenAQ, IAQ & GRAP
 ├── tests/                        # unit/, integration/, security/, a11y/ & browser/ helpers
-└── e2e/                          # Playwright E2E specs (globe-platform, source-control, threejs-zoom)
+└── e2e/                          # Playwright Chromium E2E specs (globe, zoom, source control, onboarding, AI fallback, a11y & state integrity)
 ```
 
 ---
