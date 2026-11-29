@@ -78,7 +78,6 @@ import { OPENAQ_DEFAULT_RADIUS_KM } from '@/config/environmental-sources';
 import { telemetryCache } from '@/lib/cache';
 import { lookupBoundaryLayerHeight, alignHourlyForecasts, toHourlyAtmosphericPoints } from '@/services/forecast/hourly-alignment';
 import { resolveCityTimezone } from '@/lib/time/city-timezone';
-import { isValidGeographicCoordinate } from '@/components/globe/globe-location-utils';
 
 export interface GeocodedLocation {
   id: number;
@@ -130,7 +129,7 @@ export function parseSavedLocation(rawJson: string | null): GeocodedLocation | n
   if (
     typeof candidate.latitude !== 'number' ||
     typeof candidate.longitude !== 'number' ||
-    !isValidGeographicCoordinate(candidate.latitude, candidate.longitude)
+    !isValidCoordinate(candidate.latitude, candidate.longitude)
   ) {
     return null;
   }
