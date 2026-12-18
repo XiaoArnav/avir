@@ -13,6 +13,7 @@ Avir is an open-source atmospheric intelligence platform that combines interacti
 [![Next.js 15](https://img.shields.io/badge/Next.js-15-000000.svg?logo=nextdotjs&logoColor=white)](https://nextjs.org/)
 [![TypeScript 5.9](https://img.shields.io/badge/TypeScript-5.9-3178c6.svg?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
 [![CesiumJS + Three.js](https://img.shields.io/badge/CesiumJS_%2B_Three.js-06b6d4.svg)](https://cesium.com/)
+[![PromptWars Virtual Top 400 — Rank #248](https://img.shields.io/badge/PromptWars_Virtual-Top_400_%7C_Rank_%23248-f59e0b.svg)](#recognition)
 
 **[Launch Live Demo](https://avir-blue.vercel.app)** · **[Watch Demo Video](https://youtu.be/ESzoRPWU7CU)** · **[Try Avir in 30 Seconds](#try-avir-in-30-seconds)** · **[Explore Source Code](https://github.com/XiaoArnav/avir)** · **[API Reference](#api-reference)**
 
@@ -253,6 +254,12 @@ npx playwright install --with-deps chromium && npm run test:e2e
 ├── tests/                        # unit/, integration/, security/, a11y/ & browser/ helpers (111 test files)
 └── e2e/                          # 7 Playwright Chromium E2E specs (globe, zoom, source control, onboarding, AI fallback, a11y & state integrity)
 ```
+
+---
+
+## Recognition
+
+- **PromptWars: Virtual (`Google for Developers` × `Hack2skill` — Build with AI):** Ranked **#248** (**Top 400** finalist on the final India leaderboard, winning **700 Prompt Credits**) under **Main Challenge 06 — Urban Air Quality Assistant**.
 
 ---
 
