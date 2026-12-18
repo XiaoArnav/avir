@@ -206,7 +206,7 @@ export const RoutineBuilder: React.FC<RoutineBuilderProps> = ({
         <div>
           <div className="flex items-center gap-2 text-xs font-mono text-ink-muted dark:text-zinc-400 uppercase tracking-wider mb-1">
             <Clock className="w-3.5 h-3.5 text-blue-500" />
-            <span>Daily Schedule Builder (Step 11)</span>
+            <span>Daily Schedule Builder</span>
           </div>
           <h2 className="text-xl sm:text-2xl font-extrabold text-ink dark:text-white tracking-tight flex items-center gap-2">
             <span>{schedule.name}</span>

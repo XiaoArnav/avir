@@ -4,9 +4,9 @@ import { MotionProvider } from '@/components/motion';
 import './globals.css';
 
 export const metadata: Metadata = {
-  title: 'Avir — Urban Air Quality & Winter Smog Assistant',
+  title: 'Avir — Atmospheric Intelligence & Air Quality Platform',
   description:
-    'Avir is a mathematically grounded GenAI assistant empowering families and communities to navigate severe winter smog, thermal inversions, and hazardous particulate pollution with multi-source atmospheric consensus.',
+    'Avir is an open-source atmospheric intelligence platform combining 3D Earth visualization, multi-source air quality telemetry, deterministic exposure physics, and AI-assisted planning.',
   authors: [{ name: 'XiaoArnav', url: 'https://github.com/XiaoArnav' }],
   icons: {
     icon: '/favicon.svg',
@@ -14,17 +14,15 @@ export const metadata: Metadata = {
   },
   keywords: [
     'Avir',
+    'Atmospheric Intelligence',
     'Urban Air Quality',
-    'Winter Smog',
-    'Thermal Inversion',
     'PM2.5',
     'AQI',
     'Multi-Source AQI',
-    'Atmospheric Consensus',
+    'CesiumJS',
+    'Three.js',
     'Corsi-Rosenthal Box',
-    'Routine Shifter',
-    'GenAI Assistant',
-    'PromptWars',
+    'Exposure Planning',
   ],
 };
 
